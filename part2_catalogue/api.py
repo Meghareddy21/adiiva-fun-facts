@@ -40,7 +40,7 @@ def generate(topic: str):
     candidates = run(topic, is_stored=cat.is_duplicate)
     stored = cat.add(candidates)
     for c in candidates: c.pop("aliases", None)
-    return {"stored": stored, "candidates": candidates}
+        return {"stored": stored, "already_in_catalogue": [t for s in cat.match(topic) for (t,) in cat.db.execute("SELECT text FROM fact WHERE sense=? AND status='live' ORDER BY score DESC", (s,))], "candidates": candidates}
 
 @app.get("/fetch")
 def fetch(topic: str, reader: str, tasks: BackgroundTasks, age: str = "6-8",
