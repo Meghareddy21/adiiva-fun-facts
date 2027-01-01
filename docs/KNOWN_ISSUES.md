@@ -16,3 +16,5 @@ Next: embeddings for duplicates, a second evidence source, Postgres and Redis.
 - A rerun after facts are stored rejects repeats as not new. Comparable reruns on an empty catalogue were not measured.
 - A fiction fact was once worded as if from films when it came from old legends.
 - 100000 facts a day, 50 million facts and 2000 fetches a second were not tested.
+
+- Some good facts are rejected: evidence quotes shortened with "..." fail the quote check, and plain warnings about venom can be marked unsafe.
