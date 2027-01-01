@@ -25,6 +25,11 @@ def allow():
     if len(recent) >= int(os.getenv("GENERATE_PER_HOUR", "20")): return False
     recent.append(now); return True
 
+def stored_facts(topic):
+    with cat.lock:
+        return [t for sense in cat.match(topic)
+                for (t,) in cat.db.execute("SELECT text FROM fact WHERE sense=? AND status='live' ORDER BY score DESC", (sense,))]
+
 def fill(topic):
     try: cat.add(run(topic, is_stored=cat.is_duplicate))
     finally: queued.discard(topic.lower())
@@ -40,7 +45,8 @@ def generate(topic: str):
     candidates = run(topic, is_stored=cat.is_duplicate)
     stored = cat.add(candidates)
     for c in candidates: c.pop("aliases", None)
-        return {"stored": stored, "already_in_catalogue": [t for s in cat.match(topic) for (t,) in cat.db.execute("SELECT text FROM fact WHERE sense=? AND status='live' ORDER BY score DESC", (s,))], "candidates": candidates}
+    known = stored_facts(topic)
+    return {"stored": stored, "already_in_catalogue": known, "candidates": candidates}
 
 @app.get("/fetch")
 def fetch(topic: str, reader: str, tasks: BackgroundTasks, age: str = "6-8",
