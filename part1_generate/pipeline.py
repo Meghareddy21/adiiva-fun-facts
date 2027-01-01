@@ -45,7 +45,7 @@ def run(topic, model=None, judge_model=None, is_stored=lambda fact: False):
             failed = [c for c, ok in checks.items() if not ok]
             out.append({"topic": topic, "sense": page["title"], "fact": fact,
                         "status": "rejected" if failed else "kept",
-                        "reason": f"failed {', '.join(failed)}: {format_error or v.get('reason') or 'no supporting quote'}" if failed else "",
+                        "reason": f"failed {', '.join(failed)}: {format_error or ('repeats a stored fact' if failed == ['new'] else v.get('reason') or 'no supporting quote')}" if failed else "",
                         "checks": checks, "evidence": {"quote": quote, "url": page["url"]},
                         "safety_level": 2 if v.get("safety_level") == 2 else 1,
                         "age_min": 9 if v.get("age_min") == 9 else 6,
